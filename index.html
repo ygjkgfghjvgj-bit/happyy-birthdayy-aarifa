@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise for Aarifa Chan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Poppins:wght@300;400;500&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #1a2a6c; 
+            --secondary: #b21f1f;
+            --accent: #fdbb2d; 
+            --glass: rgba(255, 255, 255, 0.1);
+            --text-main: #fff;
+        }
+
+        /* Using a deeper Sunset theme for this one */
+        body {
+            min-height: 100vh;
+            background: linear-gradient(to bottom right, #1a2a6c, #b21f1f, #fdbb2d);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        .heart-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .heart {
+            position: absolute; color: rgba(255, 255, 255, 0.3);
+            font-size: 20px; animation: float 6s linear infinite; opacity: 0;
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        .stage { width: 100%; max-width: 500px; padding: 20px; position: relative; z-index: 10; }
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 40px 25px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .slide { display: none; animation: fadeIn 0.8s ease forwards; }
+        .slide.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 10px; }
+        .highlight { color: var(--accent); font-family: 'Dancing Script', cursive; font-size: 2.5rem; display: block; }
+
+        .btn-container {
+            position: relative;
+            margin-top: 30px;
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-yes { background: var(--accent); color: #333; box-shadow: 0 5px 15px rgba(253, 187, 45, 0.4); }
+        #btnNo { background: rgba(255, 255, 255, 0.2); color: white; border: 1px solid white; position: relative; }
+
+        /* GIFT BOXES */
+        .gifts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 25px 0; }
+        .gift-box { cursor: pointer; transition: transform 0.3s; font-size: 2.5rem; }
+        .gift-box:hover { transform: translateY(-10px); }
+        #giftReveal { min-height: 50px; margin-top: 15px; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 10px; font-size: 0.9rem; display: none; }
+
+        /* ENVELOPE & LETTER */
+        .env-wrapper { position: relative; width: 260px; height: 160px; margin: 30px auto; cursor: pointer; perspective: 1000px; }
+        .envelope { position: absolute; bottom: 0; width: 100%; height: 100%; background: #b21f1f; border-radius: 0 0 10px 10px; z-index: 3; }
+        .flap { position: absolute; top: 0; width: 100%; height: 0; border-left: 130px solid transparent; border-right: 130px solid transparent; border-top: 90px solid #8e1818; transform-origin: top; transition: 0.6s ease; z-index: 4; }
+        .letter { 
+            position: absolute; bottom: 5px; left: 5%; width: 90%; height: 100%; background: #fff; 
+            padding: 15px; border-radius: 5px; color: #333; transition: 0.6s ease; z-index: 2; overflow: hidden;
+        }
+        .letter-scroll {
+            height: 100%; overflow-y: auto; text-align: left; padding-right: 5px; font-size: 0.75rem; line-height: 1.5;
+        }
+
+        .env-wrapper.open .flap { transform: rotateX(180deg); }
+        .env-wrapper.open .letter { transform: translateY(-140px); z-index: 5; height: 300px; box-shadow: 0 15px 35px rgba(0,0,0,0.4); }
+
+        /* CAKE */
+        .cake { width: 120px; height: 100px; margin: 20px auto; position: relative; }
+        .layer { background: #ffd1dc; border-radius: 10px; border: 1px solid rgba(0,0,0,0.1); position: absolute; }
+        .base { width: 120px; height: 50px; bottom: 0; }
+        .top-layer { width: 80px; height: 35px; bottom: 45px; left: 20px; }
+        .candle { width: 6px; height: 20px; background: #fff; position: absolute; top: -20px; left: 50%; transform: translateX(-50%); }
+        .flame { width: 8px; height: 15px; background: orange; border-radius: 50%; position: absolute; top: -15px; left: 50%; transform: translateX(-50%); box-shadow: 0 0 10px orange; animation: flicker 0.1s infinite; }
+        @keyframes flicker { 50% { transform: translateX(-50%) scale(1.1); } }
+
+        canvas { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+    </style>
+</head>
+<body>
+
+<div class="heart-bg" id="heartPool"></div>
+<canvas id="fireworks"></canvas>
+
+<div class="stage">
+    <!-- SLIDE 1: INTRO -->
+    <div class="slide active" id="s1">
+        <div class="card">
+            <h1>Happiest Birthday,</h1>
+            <span class="highlight">Aarifa Chan! 🥳</span>
+            <p style="margin-top: 15px; font-weight: 300;">Ready to go back to the 10th-grade memories?</p>
+            <div class="btn-container">
+                <button class="btn btn-yes" onclick="next()">Yes 🤩</button>
+                <button class="btn" id="btnNo">No</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 2: CAKE -->
+    <div class="slide" id="s2">
+        <div class="card">
+            <h1>Wish Time!</h1>
+            <div class="cake">
+                <div class="layer top-layer">
+                    <div class="candle"><div class="flame" id="flame"></div></div>
+                </div>
+                <div class="layer base"></div>
+            </div>
+            <p>Close your eyes and think of a wish,<br>just like those school days...</p>
+            <button class="btn btn-yes" style="margin-top: 25px;" onclick="blow()">Blow Candle 🎂</button>
+        </div>
+    </div>
+
+    <!-- SLIDE 3: MEMORY BOXES -->
+    <div class="slide" id="s3">
+        <div class="card">
+            <h1>The Study Box</h1>
+            <p style="font-size: 0.8rem;">Pick a memory from 2023...</p>
+            <div class="gifts-grid">
+                <div class="gift-box" onclick="revealGift(1)">📐</div>
+                <div class="gift-box" onclick="revealGift(2)">🧬</div>
+                <div class="gift-box" onclick="revealGift(3)">🏆</div>
+            </div>
+            <div id="giftReveal"></div>
+            <button class="btn btn-yes" id="btnAfterGift" style="display:none; margin: 15px auto 0;" onclick="next()">Open My Letter 💌</button>
+        </div>
+    </div>
+
+    <!-- SLIDE 4: THE LETTER -->
+    <div class="slide" id="s4">
+        <div class="card">
+            <h1 style="font-size: 1.4rem;">To My Favorite Senior...</h1>
+            <div class="env-wrapper" onclick="this.classList.toggle('open')">
+                <div class="flap"></div>
+                <div class="envelope"></div>
+                <div class="letter">
+                    <div class="letter-scroll">
+                        Happiest Birthday Our Aarifa Chan! 🥳🤩<br><br>
+                        Yaar tumse mile hue kitna time ho gaya! I really miss you behen. Saath mei pdhne mei kitna mast lagta tha Class 10 mei 🥹<br><br>
+                        I remember it was around the 1st week of May 2023. Moin Sir ki classes mei mai uss din late ho gaya tha pehle hi din! Humne sabse pehle Sphere padha tha aur uske baad Bio mei Cell Division... kitna maza aata tha 🤧<br><br>
+                        Sahi mei yaad hai, maine bola tha mujhe Sphere chapter aata hai (jo ki aata bhi tha!), lekin mai kar nahi paa raha tha aur mera aura minus mei chala gaya tha! 🥲<br><br>
+                        Next day se tum samajh gayi ki mai kitna "bechara" hoon 🤣🤣 Aur tumne meri help karni start ki. I'm so glad about that! Tumhari help ki wajah se Class 10 days itne easy ho gaye the.<br><br>
+                        Uske baad results aaye and as always, you were excellent! 😇 And just like that, everything ended...<br><br>
+                        Agar abhi mauka mila, toh mai sachmei phir se saath padhna chahunga. Thank you for everything you've done for me 💖 Stay well, keep smiling, and overcome every obstacle!<br><br>
+                        Once again, Happy Birthday Aarifa Chan! 🤗✨
+                    </div>
+                </div>
+            </div>
+            <p style="font-size: 0.7rem; opacity: 0.6;">(Tap to open & scroll)</p>
+            <button class="btn btn-yes" style="margin-top: 15px;" onclick="next()">Finally...</button>
+        </div>
+    </div>
+
+    <!-- SLIDE 5: END -->
+    <div class="slide" id="s5">
+        <div class="card">
+            <span class="highlight">Stay Awesome!</span>
+            <p style="margin-top: 20px;">I hope this reminded you of how much our friendship meant! 💖</p>
+            <button class="btn btn-yes" style="margin-top: 30px;" onclick="location.reload()">Replay 🎁</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let step = 1;
+    const btnNo = document.getElementById('btnNo');
+
+    // DODGE NO BUTTON
+    btnNo.addEventListener('mouseover', () => {
+        const x = (Math.random() - 0.5) * 150;
+        const y = (Math.random() - 0.5) * 100;
+        btnNo.style.transform = `translate(${x}px, ${y}px)`;
+    });
+
+    // GIFT REVEAL
+    function revealGift(num) {
+        const div = document.getElementById('giftReveal');
+        const nextBtn = document.getElementById('btnAfterGift');
+        const msgs = [
+            "The 'Sphere' Memory: When my aura was in minus and you saved me! 📐",
+            "Moin Sir's Bio Class: Cell division and first-day late entries! 🧬",
+            "Result Day Excellence: Because you've always been the smartest! 🏆"
+        ];
+        div.innerHTML = msgs[num-1];
+        div.style.display = 'block';
+        nextBtn.style.display = 'block';
+    }
+
+    // SLIDE NAV
+    function next() {
+        document.getElementById(`s${step}`).classList.remove('active');
+        step++;
+        if(document.getElementById(`s${step}`)) {
+            document.getElementById(`s${step}`).classList.add('active');
+        }
+    }
+
+    function blow() {
+        document.getElementById('flame').style.display = 'none';
+        startFireworks();
+        setTimeout(next, 1500);
+    }
+
+    // HEARTS & FIREWORKS (Same logic as before)
+    function spawnHeart() {
+        const h = document.createElement('div');
+        h.className = 'heart'; h.innerHTML = '❤';
+        h.style.left = Math.random() * 100 + 'vw';
+        h.style.animationDuration = (Math.random() * 2 + 4) + 's';
+        document.getElementById('heartPool').appendChild(h);
+        setTimeout(() => h.remove(), 6000);
+    }
+    setInterval(spawnHeart, 500);
+
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    let parts = [];
+    function res() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', res); res();
+
+    function fire() {
+        const x = Math.random() * canvas.width;
+        const y = Math.random() * (canvas.height / 2);
+        for (let i = 0; i < 20; i++) {
+            parts.push({ x, y, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 6, life: 1, c: `hsl(${Math.random() * 360}, 60%, 70%)` });
+        }
+    }
+
+    function anim() {
+        ctx.fillStyle = 'rgba(26, 42, 108, 0.2)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        parts.forEach((p, i) => {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.life -= 0.01;
+            ctx.fillStyle = p.c; ctx.globalAlpha = p.life;
+            ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI*2); ctx.fill();
+            if (p.life <= 0) parts.splice(i, 1);
+        });
+        requestAnimationFrame(anim);
+    }
+    anim();
+
+    function startFireworks() {
+        let c = 0;
+        const t = setInterval(() => { fire(); if(++c > 6) clearInterval(t); }, 400);
+    }
+</script>
+</body>
+</html>
